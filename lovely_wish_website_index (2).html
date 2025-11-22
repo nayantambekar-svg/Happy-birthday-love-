@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>For You — A Little Surprise</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#ff6b9a;--muted:#9aa4b2}
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial}
+    body{display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#071229 0%, #0f1724 100%);color:#e6f0ff}
+
+    .wrap{width:95%;max-width:960px;padding:28px;border-radius:18px;background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));box-shadow:0 10px 30px rgba(2,6,23,0.7);position:relative;overflow:hidden}
+
+    header{display:flex;gap:18px;align-items:center}
+    .logo{width:76px;height:76px;border-radius:14px;background:linear-gradient(135deg,var(--accent),#ffb6d3);display:flex;align-items:center;justify-content:center;font-weight:700;color:#24111a;font-size:34px}
+    h1{font-size:20px;margin:0}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:14px}
+
+    .card{display:grid;grid-template-columns:1fr 360px;gap:22px;margin-top:18px}
+    .left{padding:18px}
+    .message{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));border-radius:12px;padding:18px;min-height:220px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+    .message .big{font-size:28px;line-height:1.05;margin-bottom:12px}
+    .message .small{color:var(--muted);font-size:14px}
+
+    .controls{display:flex;flex-direction:column;gap:10px;margin-top:12px}
+    input[type=text],textarea{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:14px}
+    textarea{min-height:100px;resize:vertical}
+    .row{display:flex;gap:10px}
+    .btn{cursor:pointer;padding:12px 14px;border-radius:12px;border:none;background:linear-gradient(90deg,var(--accent),#ff8fb2);color:#24111a;font-weight:700}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);font-weight:600}
+
+    .right{padding:18px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));display:flex;flex-direction:column;gap:12px}
+    .preview{flex:1;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));display:flex;align-items:center;justify-content:center;padding:16px}
+    .photo{width:100%;height:200px;border-radius:8px;background:linear-gradient(180deg,#081226,#09203a);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:14px;overflow:hidden;position:relative}
+    .photo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:8px}
+
+    footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px;color:var(--muted);font-size:13px}
+
+    .center-screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+
+    .overlay{position:absolute;inset:0;background:radial-gradient(circle at 20% 10%, rgba(255,107,154,0.06), transparent 10%), linear-gradient(180deg, rgba(255,255,255,0.02), transparent);display:flex;align-items:center;justify-content:center}
+    .gift{pointer-events:auto;background:linear-gradient(180deg,#fff 0%, #ffeff5 100%);color:#24111a;padding:22px;border-radius:16px;width:100%;max-width:720px;box-shadow:0 10px 30px rgba(2,6,23,0.6);text-align:center}
+    .gift h2{margin:0;font-size:24px}
+    .gift p{color:#333;margin-top:6px}
+
+    @media (max-width:880px){.card{grid-template-columns:1fr;}.right{order:-1}}
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app">
+    <header>
+      <div class="logo">❤</div>
+      <div>
+        <h1>For My Love — a little surprise</h1>
+        <p class="lead">Customize the message, add a photo, then press "Surprise her".</p>
+      </div>
+    </header>
+
+    <main class="card">
+      <section class="left">
+        <div class="message" id="messageCard">
+          <div class="big" id="displayTitle">Happy Birthday, my love</div>
+          <div class="small" id="displayText">You make every day feel like sunshine. I love you more than words can say.</div>
+        </div>
+
+        <div class="controls">
+          <input id="nameInput" type="text" placeholder="Her name (optional) — e.g., Priya" value="" />
+          <textarea id="textInput">You make every day feel like sunshine. I love you more than words can say.</textarea>
+          <div class="row">
+            <label class="btn secondary" id="uploadBtn">Choose photo</label>
+            <input id="fileInput" type="file" accept="image/*" style="display:none" />
+            <button class="btn" id="surpriseBtn">Surprise her 💖</button>
+            <button class="btn secondary" id="resetBtn">Reset</button>
+          </div>
+          <div id="debug" style="color:var(--muted);font-size:12px;margin-top:8px"></div>
+        </div>
+      </section>
+
+      <aside class="right">
+        <div class="preview">
+          <div class="photo" id="photoPreview">No photo chosen</div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;justify-content:space-between">
+          <div style="font-size:13px;color:var(--muted)">Preview</div>
+          <div>
+            <button class="btn secondary" id="copyBtn">Copy message</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      <div>Made with care.</div>
+      <div style="font-size:12px;color:var(--muted)">Tip: open on a big screen for full effect.</div>
+    </footer>
+
+    <div class="center-screen">
+      <canvas id="confettiCanvas" style="position:fixed;top:0;left:0;pointer-events:none;z-index:60"></canvas>
+    </div>
+
+    <div class="overlay" id="overlay" style="display:none">
+      <div class="gift" id="giftBox">
+        <h2 id="giftTitle">To someone special</h2>
+        <p id="giftText">This is a small token of my love. You're my world.</p>
+        <div style="margin-top:14px;display:flex;gap:10px;justify-content:center">
+          <button class="btn" id="playAgain">Play again</button>
+          <button class="btn secondary" id="closeGift">Close</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+  // Elements
+  const nameInput = document.getElementById('nameInput');
+  const textInput = document.getElementById('textInput');
+  const displayTitle = document.getElementById('displayTitle');
+  const displayText = document.getElementById('displayText');
+  const fileInput = document.getElementById('fileInput');
+  const uploadBtn = document.getElementById('uploadBtn');
+  const photoPreview = document.getElementById('photoPreview');
+  const surpriseBtn = document.getElementById('surpriseBtn');
+  const overlay = document.getElementById('overlay');
+  const giftTitle = document.getElementById('giftTitle');
+  const giftText = document.getElementById('giftText');
+  const confettiCanvas = document.getElementById('confettiCanvas');
+  const copyBtn = document.getElementById('copyBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const playAgain = document.getElementById('playAgain');
+  const closeGift = document.getElementById('closeGift');
+  const debug = document.getElementById('debug');
+
+  function logDebug(msg){ console.log(msg); if(debug) debug.textContent = msg; }
+
+  // Live preview
+  function updatePreview(){
+    const name = nameInput.value.trim();
+    const text = textInput.value.trim();
+    displayTitle.textContent = name ? `To ${name},` : 'To Someone Special,';
+    displayText.textContent = text || 'You make every day feel like sunshine. I love you more than words can say.';
+  }
+  nameInput.addEventListener('input', updatePreview);
+  textInput.addEventListener('input', updatePreview);
+
+  // File upload preview (robust)
+  uploadBtn.addEventListener('click', ()=> fileInput.click());
+
+  fileInput.addEventListener('change', ()=>{
+    const f = fileInput.files && fileInput.files[0];
+    if(!f){ logDebug('No file selected.'); return; }
+    if(!f.type.startsWith('image/')){ logDebug('Selected file is not an image.'); return; }
+
+    const reader = new FileReader();
+    reader.onerror = function(e){ logDebug('FileReader error: ' + e.target.error); };
+    reader.onload = function(e){
+      photoPreview.innerHTML = '';
+      const img = document.createElement('img');
+      img.src = e.target.result;
+      img.alt = 'Chosen photo';
+      img.onload = function(){ logDebug('Image loaded — size: ' + img.naturalWidth + 'x' + img.naturalHeight); };
+      img.onerror = function(){ logDebug('Image failed to load as an <img>.'); };
+      photoPreview.appendChild(img);
+    };
+    try{
+      reader.readAsDataURL(f);
+      logDebug('Reading file...');
+    }catch(err){ logDebug('Error reading file: ' + err.message); }
+  });
+
+  // Confetti (simple)
+  const ctx = confettiCanvas.getContext ? confettiCanvas.getContext('2d') : null;
+  let confettiPieces = [];
+  function resizeCanvas(){ if(ctx){ confettiCanvas.width = window.innerWidth; confettiCanvas.height = window.innerHeight; } }
+  window.addEventListener('resize', resizeCanvas); resizeCanvas();
+  function spawnConfetti(){ if(!ctx) return; confettiPieces = []; const count = 120; for(let i=0;i<count;i++){ confettiPieces.push({ x: Math.random()*confettiCanvas.width, y: Math.random()*-confettiCanvas.height, w: 6 + Math.random()*10, h: 8 + Math.random()*12, r: Math.random()*360, velY: 2 + Math.random()*4, velX: -2 + Math.random()*4, rotSpeed: -6 + Math.random()*12, color: `hsl(${Math.floor(Math.random()*360)},70%,60%)` }); } requestAnimationFrame(step); }
+  function step(){ if(!ctx) return; ctx.clearRect(0,0,confettiCanvas.width,confettiCanvas.height); let alive=false; confettiPieces.forEach(p=>{ p.x += p.velX; p.y += p.velY; p.r += p.rotSpeed; ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r*Math.PI/180); ctx.fillStyle = p.color; ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); ctx.restore(); if(p.y < confettiCanvas.height + 50) alive = true; }); if(alive) requestAnimationFrame(step); }
+
+  // Surprise action
+  surpriseBtn.addEventListener('click', ()=>{
+    updatePreview();
+    const name = nameInput.value.trim() || 'My Love';
+    giftTitle.textContent = `For ${name}`;
+    giftText.textContent = textInput.value.trim() || 'You make every day feel like sunshine. I love you more than words can say.';
+    overlay.style.display = 'flex';
+    spawnConfetti();
+    logDebug('Surprise shown.');
+  });
+
+  closeGift.addEventListener('click', ()=> overlay.style.display='none');
+  playAgain.addEventListener('click', ()=>{ overlay.style.display='none'; setTimeout(()=> surpriseBtn.click(),300); });
+
+  // Copy message
+  copyBtn.addEventListener('click', ()=>{
+    const text = (nameInput.value?`To ${nameInput.value},
+`:'') + (textInput.value||'You make every day feel like sunshine. I love you more than words can say.');
+    navigator.clipboard.writeText(text).then(()=>{ copyBtn.textContent = 'Copied ✓'; setTimeout(()=>copyBtn.textContent='Copy message',1500); }).catch(()=>{ copyBtn.textContent='Copy failed'; setTimeout(()=>copyBtn.textContent='Copy message',1500); });
+  });
+
+  // Reset
+  resetBtn.addEventListener('click', ()=>{
+    nameInput.value='';
+    textInput.value='You make every day feel like sunshine. I love you more than words can say.';
+    photoPreview.innerHTML = 'No photo chosen';
+    updatePreview();
+    logDebug('Reset to defaults.');
+  });
+
+  // Initialize
+  updatePreview();
+  logDebug('Ready.');
+</script>
+</body>
+</html>
